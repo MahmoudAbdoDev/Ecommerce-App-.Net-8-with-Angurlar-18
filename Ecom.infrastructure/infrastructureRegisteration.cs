@@ -1,10 +1,12 @@
 ﻿using Ecom.Core.interfaces;
+using Ecom.Core.Services;
 using Ecom.infrastructure.Data;
 using Ecom.infrastructure.Repositries;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,27 +17,29 @@ namespace Ecom.infrastructure
 {
     public static class infrastructureRegisteration
     {
-        public static IServiceCollection infrastructureConfiguration(this IServiceCollection services,IConfiguration configuration)
+        public static IServiceCollection infrastructureConfiguration(this IServiceCollection services, IConfiguration configuration)
         {
-            //services.AddTransient
-            //services.AddScoped
-            //services.AddSingleton
+            // Register generic repository
+            services.AddScoped(typeof(IGenericRepositry<>), typeof(GenericRepositry<>));
 
-            services.AddScoped(typeof(IGenericRepositry<>),typeof(GenericRepositry<>));
-
-            //Apply Unit of Work Pattern
+            // Register UnitOfWork
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 
-            //Apply DbContext
-            services.AddDbContext<AppDbContext>(op =>
-            {
-                op.UseSqlServer(configuration.GetConnectionString("EcomDatabase"));
+            // Register Image Management Service (must be Scoped)
+            services.AddScoped<IImageManagementService, ImageManagementService>();
 
+            // Register FileProvider for accessing physical files (wwwroot)
+            services.AddSingleton<IFileProvider>(
+                new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"))
+            );
+            // Register DbContext with SQL Server
+            services.AddDbContext<AppDbContext>(options =>
+            {
+                options.UseSqlServer(configuration.GetConnectionString("EcomDatabase"));
             });
 
             return services;
         }
-       
     }
 }

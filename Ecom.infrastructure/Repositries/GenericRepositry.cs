@@ -49,21 +49,24 @@ namespace Ecom.infrastructure.Repositries
 
         }
 
-        public async Task<T> GetByIdAsync(int id)
-        {
-            var entity = await _context.Set<T>().FindAsync(id);
+        public async Task<T> GetByIdAsync(int id) 
+        { 
+            var entity =await _context.Set<T>().FindAsync(id);
             return entity;
+
         }
 
         public async Task<T> GetByIdAsync(int id, params Expression<Func<T, object>>[] includes)
         {
+            //var query = _context.Set<T>().AsQueryable();
             IQueryable<T> query = _context.Set<T>();
             foreach (var item in includes)
             {
                 query = query.Include(item);
             }
-            var entity = await query.FirstOrDefaultAsync(x=>EF.Property<int>(x, "Id" )== id);
+            var entity = await query.FirstOrDefaultAsync(x => EF.Property<int>(x, "Id") == id);
             return entity;
+
         }
 
         public async Task UpdateAsync(T entity)
